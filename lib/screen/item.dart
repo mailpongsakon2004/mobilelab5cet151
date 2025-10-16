@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/foodmenu.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../models/book.dart';
 import 'addform.dart';
 
 class Item extends StatefulWidget {
@@ -10,103 +11,118 @@ class Item extends StatefulWidget {
 }
 
 class _ItemState extends State<Item> {
-  final List<FoodMenu> menuList = emp;
-
-  final Map<FoodType, Color> typeColors = {
-    FoodType.tom: const Color(0xFFFFF8E1),
-    FoodType.pingYang: const Color(0xFFF1F8E9),
-    FoodType.janDuan: const Color(0xFFFCE4EC),
-    FoodType.aHanWang: const Color(0xFFEDE7F6),
-    FoodType.noodle: const Color(0xFFE3F2FD),
-    FoodType.kaprao: const Color(0xFFE8F5E9),
-    FoodType.spaghetti: const Color(0xFFFFFDE7),
-    FoodType.radNa: const Color(0xFFFFEBEE),
-  };
+  Color _getBackgroundColor(String type) {
+    switch (type) {
+      case 'มังงะญี่ปุ่น':
+        return Colors.red.shade100;
+      case 'มังงะจีน':
+        return Colors.green.shade100;
+      case 'มังงะเกาหลี':
+        return Colors.blue.shade100;
+      case 'นิยาย':
+        return Colors.orange.shade100;
+      case 'นิทาน':
+        return Colors.purple.shade100;
+      default:
+        return Colors.grey.shade200;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("รายการเมนูอาหาร"),
-        backgroundColor: const Color(0xFFE1BEE7),
-        centerTitle: true,
-      ),
-      body: ListView.builder(
-        itemCount: menuList.length,
-        itemBuilder: (context, index) {
-          final food = menuList[index];
-          final bgColor = typeColors[food.type] ?? Colors.white;
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            itemCount: emp.length,
+            itemBuilder: (context, index) {
+              final item = emp[index];
+              final bgColor = _getBackgroundColor(item.type);
 
-          return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: const [
-                BoxShadow(
-                  color: Colors.black12,
-                  blurRadius: 6,
-                  offset: Offset(3, 3),
-                ),
-              ],
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(15),
-                  child: Image.asset(
-                    food.foodpic.image,
-                    width: 100,
-                    height: 100,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        food.name,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text("ประเภท: ${getThaiLabel(food.type)}"),
-                      Text("ส่วนประกอบ: ${food.component}"),
-                      Text(
-                        "ราคา: ${food.price} บาท",
-                        style: const TextStyle(color: Colors.deepOrange),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
+              final imagePath = item.image.isNotEmpty
+                  ? item.image
+                  : 'assets/default.png';
 
-      // ✅ ปุ่ม + อยู่ล่างขวาสุดเสมอ
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.pinkAccent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20), // มนๆ แบบที่คุณส่งรูปมา
+              return Container(
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(
+                  vertical: 10,
+                  horizontal: 16,
+                ),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.name,
+                            style: GoogleFonts.kanit(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            "เนือเรื่องย่อ: ${item.component}",
+                            style: GoogleFonts.kanit(fontSize: 16),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            "ประเภท: ${item.type}",
+                            style: GoogleFonts.kanit(fontSize: 16),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            "ราคา: ${item.price} บาท",
+                            style: GoogleFonts.kanit(
+                              fontSize: 16,
+                              color: Colors.redAccent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: Image.asset(
+                        imagePath,
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
-        onPressed: () async {
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const AddForm()),
-          );
-          setState(() {}); // รีเฟรชหน้าหลังเพิ่มเมนู
-        },
-        child: const Icon(Icons.add, color: Colors.white, size: 30),
-      ),
+
+        SizedBox(
+          width: 100,
+          height: 100,
+          child: IconButton(
+            icon: const Icon(Icons.add, size: 48, color: Colors.blue),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddForm()),
+              );
+              if (mounted) {
+                setState(() {});
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 }

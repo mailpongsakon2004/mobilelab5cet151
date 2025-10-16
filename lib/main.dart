@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:mobilelab1cet151/screen/item.dart';  // ✅ ใช้แค่ Item
+import 'screen/item.dart';
+import 'screen/addform.dart';
 
 void main() {
-  runApp(const MyApp()); 
+  WidgetsFlutterBinding.ensureInitialized();
+
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+  };
+
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -11,12 +18,20 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,  // ซ่อนแถบ debug
-      title: "CET App ID:151",
-      theme: ThemeData(
-        primarySwatch: Colors.blue,  // ธีมหลักโทนฟ้า
-      ),
-      home: const Item(),   // ✅ หน้าแรกเป็น Item()
+      title: 'CET App my151',
+      theme: ThemeData(primarySwatch: Colors.red),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => Scaffold(
+          appBar: AppBar(
+            title: const Text("CET App my151"),
+            backgroundColor: const Color.fromARGB(255, 255, 0, 0),
+            centerTitle: true,
+          ),
+          body: const Item(),
+        ),
+        '/add': (context) => const AddForm(),
+      },
     );
   }
 }
